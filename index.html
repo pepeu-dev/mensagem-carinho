@@ -113,24 +113,25 @@
     /* Botão flutuante de som */
     #sound-toggle {
       position: fixed;
-      top: 14px;
+      top: 12px;
       right: 14px;
       z-index: 30;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.75);
       color: var(--gold);
       border: 1px solid var(--gold-dark);
       border-radius: 50px;
-      padding: 8px 14px;
+      padding: 7px 14px;
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       display: none;
     }
 
-    /* Container Principal */
+    /* Container Principal (com margem no topo para não encostar no botão de som) */
     .container {
       width: 100%;
       max-width: 460px;
+      margin-top: 42px;
       z-index: 10;
       display: flex;
       flex-direction: column;
@@ -350,7 +351,7 @@
 
   <div class="container">
 
-    <!-- ANÚNCIO ADSTERRA BANNER 320x50 (TOPO) -->
+    <!-- ANÚNCIO 1: ADSTERRA BANNER 320x50 (TOPO) -->
     <div class="ad-slot" id="ad-top">
       <script>
         atOptions = {
@@ -407,6 +408,20 @@
         🔗 Copiar Meu Link
       </button>
     </section>
+
+    <!-- ANÚNCIO 2: ADSTERRA BANNER 300x250 (RODAPÉ) -->
+    <div class="ad-slot" id="ad-bottom">
+      <script>
+        atOptions = {
+          'key' : '6bfb80e1010c8fc915ffebbf59745976',
+          'format' : 'iframe',
+          'height' : 250,
+          'width' : 300,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://bicea.org/22/6bfb80e1010c8fc915ffebbf59745976"></script>
+    </div>
 
     <footer>
       Cartão Virtual de Natal • Deus abençoe sua família
@@ -477,7 +492,6 @@
     let musicTimer = null;
     let noteIndex = 0;
 
-    // Melodia de "Jingle Bells" (frequência em Hz, duração em ms)
     const melody = [
       [659.25, 260], [659.25, 260], [659.25, 520],
       [659.25, 260], [659.25, 260], [659.25, 520],
@@ -529,7 +543,6 @@
       }
     }
 
-    // Pausa a música automaticamente ao sair da aba, minimizar ou bloquear a tela
     document.addEventListener('visibilitychange', () => {
       if (!audioCtx || !hasOpened) return;
       if (document.hidden) {
@@ -586,7 +599,6 @@
     function animateEffects() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Neve
       ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
       ctx.beginPath();
       for (const f of snowflakes) {
@@ -601,7 +613,6 @@
       }
       ctx.fill();
 
-      // Explosão de partículas ao abrir
       for (let i = sparkles.length - 1; i >= 0; i--) {
         const s = sparkles[i];
         s.x += s.vx;
