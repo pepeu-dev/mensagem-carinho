@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎄 Cartão Especial de Natal 2026</title>
+
+  <!-- TAGS PARA APARECER IMAGEM BONITA NO WHATSAPP (OPEN GRAPH) -->
+  <meta property="og:title" content="🎄 Você recebeu um Cartão Especial de Natal!" />
+  <meta property="og:description" content="Toque aqui para abrir sua surpresa musical de Natal 🎅✨" />
+  <!-- Troque o link abaixo pela URL de uma imagem natalina sua (1200x630px) quando subir no GitHub -->
+  <meta property="og:image" content="https://images.unsplash.com/photo-1543589077-47d81606c1bf?auto=format&fit=crop&w=1200&q=80" />
+  <meta property="og:type" content="website" />
+
+  <style>
+    :root {
+      --bg-dark: #140404;
+      --bg-red: #3b0909;
+      --gold: #ffd700;
+      --gold-dark: #d4af37;
+      --green-wpp: #25d366;
+      --green-wpp-hover: #1ebe5d;
+      --card-bg: rgba(255, 255, 255, 0.96);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, var(--bg-red), var(--bg-dark) 80%);
+      color: #222;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 14px 40px;
+      overflow-x: hidden;
+    }
+
+    /* Canvas de neve e efeitos */
+    #effects-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* TELA INICIAL (DESTRAVA O ÁUDIO NO CELULAR) */
+    #cover-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #590d0d 0%, #1a0303 100%);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: #fff;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #cover-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gift-icon {
+      font-size: 76px;
+      margin-bottom: 14px;
+      animation: bounce 1.6s infinite;
+    }
+
+    .cover-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 8px;
+      max-width: 360px;
+      line-height: 1.3;
+    }
+
+    .cover-sub {
+      font-size: 1rem;
+      color: #f3e5e5;
+      margin-bottom: 26px;
+      max-width: 340px;
+    }
+
+    .btn-open {
+      background: linear-gradient(135deg, #ffe047, #d4af37);
+      color: #2b0707;
+      border: none;
+      padding: 16px 32px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(255, 215, 0, 0.55);
+      animation: pulse 1.8s infinite;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Botão flutuante de som */
+    #sound-toggle {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.65);
+      color: var(--gold);
+      border: 1px solid var(--gold-dark);
+      border-radius: 50px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+
+    /* Container Principal */
+    .container {
+      width: 100%;
+      max-width: 460px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Espaço de Anúncio */
+    .ad-slot {
+      width: 100%;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    /* Cartão de Natal */
+    .card {
+      background: var(--card-bg);
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+      position: relative;
+    }
+
+    .card-badge {
+      display: inline-block;
+      background: #b31217;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .card h1 {
+      font-size: 1.9rem;
+      color: #9e0b0f;
+      margin-bottom: 8px;
+      line-height: 1.15;
+    }
+
+    .recipient-line {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #14532d;
+      margin-bottom: 14px;
+    }
+
+    .card-message {
+      font-size: 1.02rem;
+      line-height: 1.55;
+      color: #333;
+      margin-bottom: 18px;
+    }
+
+    .sender-box {
+      background: #fff8e7;
+      border: 1px dashed var(--gold-dark);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      color: #5c3a00;
+    }
+
+    .sender-box strong {
+      display: block;
+      font-size: 1.2rem;
+      color: #9e0b0f;
+      margin-top: 2px;
+    }
+
+    /* BLOCO AFILIADO MERCADO LIVRE */
+    .affiliate-box {
+      background: linear-gradient(135deg, #fffbe6, #fff1a8);
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .affiliate-box h3 {
+      font-size: 1.05rem;
+      color: #78350f;
+      margin-bottom: 4px;
+    }
+
+    .affiliate-box p {
+      font-size: 0.88rem;
+      color: #451a03;
+      margin-bottom: 12px;
+    }
+
+    .btn-meli {
+      display: block;
+      width: 100%;
+      background: #ffe600;
+      color: #1f2937;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 0.98rem;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 2px solid #eab308;
+      box-shadow: 0 4px 10px rgba(234, 179, 8, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-meli:active {
+      transform: scale(0.98);
+    }
+
+    /* GERADOR VIRAL SIMPLIFICADO */
+    .generator-box {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .generator-box h2 {
+      font-size: 1.15rem;
+      color: #9e0b0f;
+      text-align: center;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .input-group {
+      margin-bottom: 10px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 2px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: #9e0b0f;
+    }
+
+    .btn-wpp {
+      width: 100%;
+      background: var(--green-wpp);
+      color: #fff;
+      border: none;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+      box-shadow: 0 5px 15px rgba(37, 211, 102, 0.4);
+    }
+
+    .btn-wpp:hover {
+      background: var(--green-wpp-hover);
+    }
+
+    .btn-copy {
+      width: 100%;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    footer {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.75rem;
+      margin-top: 8px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EFEITOS DE NEVE E BRILHO -->
+  <canvas id="effects-canvas"></canvas>
+
+  <!-- BOTÃO DE MÚSICA -->
+  <button id="sound-toggle" onclick="toggleSound()">🔊 Música: ON</button>
+
+  <!-- TELA DE ABERTURA (OBRIGATÓRIA PARA TOCAR SOM NO CELULAR) -->
+  <div id="cover-screen">
+    <div class="gift-icon">🎁</div>
+    <div class="cover-title" id="cover-headline">Você recebeu uma surpresa de Natal!</div>
+    <div class="cover-sub">Aumente o volume do celular e toque abaixo para abrir seu cartão especial.</div>
+    <button class="btn-open" onclick="openCard()">✨ Tocar para Abrir ✨</button>
+  </div>
+
+  <div class="container">
+
+    <!-- =========================================================
+         ESPAÇO DE ANÚNCIO 1 (TOPO)
+         Cole aqui o código do banner estático da Monetag ou Adsterra
+         ========================================================= -->
+    <div class="ad-slot" id="ad-top">
+      <!-- COLE O SCRIPT DO SEU BANNER AQUI -->
+    </div>
+
+    <!-- CARTÃO PERSONALIZADO -->
+    <main class="card">
+      <div class="card-badge">🎄 Natal 2026 🎄</div>
+      <h1>Feliz Natal!</h1>
+      <div class="recipient-line" id="display-recipient">Para você e toda sua família ✨</div>
+      <p class="card-message">
+        Que o nascimento de Jesus Cristo ilumine o seu lar com muita paz, fé e esperança. 
+        <strong>Deus abençoe grandemente você e toda a sua família</strong> com saúde, união e muitas alegrias neste Natal! 🙏✨
+      </p>
+      <div class="sender-box">
+        Com carinho, enviado por:
+        <strong id="display-sender">Alguém especial 🎅</strong>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         BOTÃO AFILIADO MERCADO LIVRE
+         Cole seu link encurtado (mercadolivre.com/sec/...) no href abaixo
+         ========================================================= -->
+    <section class="affiliate-box">
+      <h3>🎁 Ainda não comprou o presente?</h3>
+      <p>Confira a seleção de Ofertas de Natal com entrega rápida no Mercado Livre:</p>
+      <a class="btn-meli" 
+         href="https://www.mercadolivre.com.br/" 
+         target="_blank" 
+         rel="nofollow sponsored noopener">
+        🛍️ VER OFERTAS DE NATAL
+      </a>
+    </section>
+
+    <!-- GERADOR DE LINK VIRAL (SIMPLIFICADO - CAMPO ÚNICO) -->
+    <section class="generator-box">
+      <h2>✨ Envie essa bênção de Natal para alguém especial!</h2>
+
+      <div class="input-group">
+        <input type="text" id="input-de" placeholder="Digite o SEU nome aqui..." maxlength="35" />
+      </div>
+
+      <button type="button" class="btn-wpp" onclick="shareWhatsApp()">
+        📲 ENVIAR NO WHATSAPP
+      </button>
+
+      <button type="button" class="btn-copy" onclick="copyCustomLink()">
+        🔗 Copiar Meu Link
+      </button>
+    </section>
+
+    <!-- =========================================================
+         ESPAÇO DE ANÚNCIO 2 (RODAPÉ)
+         Cole aqui outro banner estático (ex: 300x250) da Monetag/Adsterra
+         ========================================================= -->
+    <div class="ad-slot" id="ad-bottom">
+      <!-- COLE O SCRIPT DO SEU SEGUNDO BANNER AQUI -->
+    </div>
+
+    <footer>
+      Cartão Virtual de Natal • Deus abençoe sua família
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. LEITURA SEGURA DO NOME NA URL (?de=Nome)
+    // =========================================================
+    const params = new URLSearchParams(window.location.search);
+    const paramDe = params.get('de');
+
+    const coverHeadline = document.getElementById('cover-headline');
+    const displaySender = document.getElementById('display-sender');
+
+    if (paramDe && paramDe.trim() !== '') {
+      const cleanDe = paramDe.trim();
+      displaySender.textContent = cleanDe + ' 🎅';
+      coverHeadline.textContent = cleanDe + ' enviou uma surpresa de Natal para você!';
+    }
+
+    // =========================================================
+    // 2. GERADOR DE LINK PARA WHATSAPP (CAMPO ÚNICO)
+    // =========================================================
+    function buildPersonalUrl() {
+      const deVal = document.getElementById('input-de').value.trim();
+      const baseUrl = window.location.href.split('?')[0];
+
+      if (!deVal) {
+        alert('Digite o seu nome antes de enviar!');
+        document.getElementById('input-de').focus();
+        return null;
+      }
+
+      return {
+        url: baseUrl + '?de=' + encodeURIComponent(deVal),
+        de: deVal
+      };
+    }
+
+    function shareWhatsApp() {
+      const data = buildPersonalUrl();
+      if (!data) return;
+
+      const msg = `🎄 *${data.de}* enviou uma mensagem abençoada de Natal com música para você e sua família! 🙏✨\n\nToque no link abaixo para abrir:\n👉 ${data.url}`;
+      const wppLink = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg);
+      window.open(wppLink, '_blank');
+    }
+
+    function copyCustomLink() {
+      const data = buildPersonalUrl();
+      if (!data) return;
+
+      navigator.clipboard.writeText(data.url).then(() => {
+        alert('Link copiado! Agora é só colar onde quiser:\n' + data.url);
+      }).catch(() => {
+        prompt('Copie seu link abaixo:', data.url);
+      });
+    }
+
+    // =========================================================
+    // 3. MÚSICA NATALINA INTEGRADA (CAIXINHA DE MÚSICA - ZERO ERRO)
+    // =========================================================
+    let audioCtx = null;
+    let isMuted = false;
+    let hasOpened = false;
+    let musicTimer = null;
+    let noteIndex = 0;
+
+    // Melodia de "Jingle Bells" (frequência em Hz, duração em ms)
+    const melody = [
+      [659.25, 260], [659.25, 260], [659.25, 520],
+      [659.25, 260], [659.25, 260], [659.25, 520],
+      [659.25, 260], [783.99, 260], [523.25, 380], [587.33, 180], [659.25, 900],
+      [698.46, 260], [698.46, 260], [698.46, 380], [698.46, 180],
+      [698.46, 260], [659.25, 260], [659.25, 260], [659.25, 160], [659.25, 160],
+      [659.25, 260], [587.33, 260], [587.33, 260], [659.25, 260], [587.33, 520], [783.99, 550],
+      [0, 400]
+    ];
+
+    function playBellNote(freq, duration) {
+      if (!audioCtx || isMuted || freq === 0) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + (duration / 1000) * 1.4);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + (duration / 1000) * 1.5);
+    }
+
+    function startMusicLoop() {
+      if (musicTimer) clearTimeout(musicTimer);
+      function step() {
+        const [freq, dur] = melody[noteIndex];
+        playBellNote(freq, dur);
+        noteIndex = (noteIndex + 1) % melody.length;
+        musicTimer = setTimeout(step, dur);
+      }
+      step();
+    }
+
+    function toggleSound() {
+      isMuted = !isMuted;
+      const btn = document.getElementById('sound-toggle');
+      btn.textContent = isMuted ? '🔇 Música: OFF' : '🔊 Música: ON';
+      if (!isMuted && audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Pausa a música automaticamente ao sair da aba, minimizar ou bloquear a tela
+    document.addEventListener('visibilitychange', () => {
+      if (!audioCtx || !hasOpened) return;
+      if (document.hidden) {
+        audioCtx.suspend();
+        if (musicTimer) clearTimeout(musicTimer);
+      } else if (!isMuted) {
+        audioCtx.resume();
+        startMusicLoop();
+      }
+    });
+
+    // =========================================================
+    // 4. EFEITOS NA TELA (NEVE + EXPLOSÃO DE BRILHO AO ABRIR)
+    // =========================================================
+    const canvas = document.getElementById('effects-canvas');
+    const ctx = canvas.getContext('2d');
+    let snowflakes = [];
+    let sparkles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 65; i++) {
+      snowflakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3.5 + 1.2,
+        speedY: Math.random() * 1.2 + 0.5,
+        speedX: Math.random() * 0.6 - 0.3
+      });
+    }
+
+    function triggerBurst() {
+      const colors = ['#ffd700', '#ff4d4d', '#ffffff', '#25d366'];
+      for (let i = 0; i < 90; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6 + 2;
+        sparkles.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: Math.random() * 5 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
+      }
+    }
+
+    function animateEffects() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Neve
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      for (const f of snowflakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.speedY;
+        f.x += f.speedX;
+        if (f.y > canvas.height) {
+          f.y = -5;
+          f.x = Math.random() * canvas.width;
+        }
+      }
+      ctx.fill();
+
+      // Explosão de partículas ao abrir
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const s = sparkles[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.08;
+        s.life -= 0.015;
+        if (s.life <= 0) {
+          sparkles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = s.life;
+        ctx.fillStyle = s.color;
+        ctx.fillRect(s.x, s.y, s.size, s.size);
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(animateEffects);
+    }
+    animateEffects();
+
+    // =========================================================
+    // 5. AÇÃO DO BOTÃO "TOCAR PARA ABRIR"
+    // =========================================================
+    function openCard() {
+      hasOpened = true;
+      document.getElementById('cover-screen').classList.add('hidden');
+      document.getElementById('sound-toggle').style.display = 'block';
+
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      startMusicLoop();
+      triggerBurst();
+    }
+  </script>
+</body>
+</html>
