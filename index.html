@@ -127,7 +127,7 @@
       display: none;
     }
 
-    /* Container Principal (com margem no topo para não encostar no botão de som) */
+    /* Container Principal */
     .container {
       width: 100%;
       max-width: 460px;
@@ -210,45 +210,71 @@
       margin-top: 2px;
     }
 
-    /* BLOCO AFILIADO MERCADO LIVRE */
+    /* BLOCO AFILIADO MERCADO LIVRE (ALTO CONTRASTE E LEITURA FÁCIL) */
     .affiliate-box {
-      background: linear-gradient(135deg, #fffbe6, #fff1a8);
-      border: 2px solid #f59e0b;
-      border-radius: 16px;
-      padding: 16px;
+      background: linear-gradient(135deg, #fffbe6, #fff099);
+      border: 3px solid #d97706;
+      border-radius: 18px;
+      padding: 18px 16px;
       text-align: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
     }
 
     .affiliate-box h3 {
-      font-size: 1.05rem;
-      color: #78350f;
-      margin-bottom: 4px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #7c2d12;
+      margin-bottom: 6px;
+      line-height: 1.25;
     }
 
     .affiliate-box p {
-      font-size: 0.88rem;
-      color: #451a03;
-      margin-bottom: 12px;
+      font-size: 1rem;
+      line-height: 1.45;
+      color: #291807;
+      margin-bottom: 14px;
+    }
+
+    .badge-full {
+      display: inline-block;
+      background: #008741;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 900;
+      font-style: italic;
+      padding: 2px 8px;
+      border-radius: 5px;
+      letter-spacing: 0.4px;
+      vertical-align: middle;
     }
 
     .btn-meli {
       display: block;
       width: 100%;
       background: #ffe600;
-      color: #1f2937;
+      color: #111827;
       text-decoration: none;
       font-weight: 900;
-      font-size: 0.98rem;
-      padding: 13px 16px;
-      border-radius: 12px;
-      border: 2px solid #eab308;
-      box-shadow: 0 4px 10px rgba(234, 179, 8, 0.35);
-      transition: transform 0.15s ease;
+      font-size: 1.15rem;
+      letter-spacing: 0.4px;
+      padding: 16px 14px;
+      border-radius: 14px;
+      border: 3px solid #111827;
+      box-shadow: 0 5px 0 #b45309, 0 8px 18px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
     .btn-meli:active {
-      transform: scale(0.98);
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #b45309, 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .affiliate-note {
+      display: block;
+      font-size: 0.8rem;
+      color: #5c3a00;
+      margin-top: 11px;
+      font-weight: 600;
     }
 
     /* GERADOR VIRAL FIXO E PULSANTE NA PARTE INFERIOR */
@@ -431,14 +457,15 @@
 
     <!-- BOTÃO AFILIADO MERCADO LIVRE -->
     <section class="affiliate-box">
-      <h3>🎁 Ainda não comprou o presente?</h3>
-      <p>Confira a seleção de Ofertas de Natal com entrega rápida no Mercado Livre:</p>
+      <h3>🎁 Ainda dá tempo de garantir o presente!</h3>
+      <p>Seleção especial com entrega rápida <span class="badge-full">⚡ FULL</span> antes do Natal:</p>
       <a class="btn-meli" 
          href="https://meli.la/1TkSnas" 
          target="_blank" 
          rel="nofollow sponsored noopener">
         🛍️ VER OFERTAS DE NATAL
       </a>
+      <span class="affiliate-note">No Mercado Livre • Confira o prazo para o seu CEP</span>
     </section>
 
     <!-- ANÚNCIO 2: ADSTERRA BANNER 300x250 (RODAPÉ) -->
