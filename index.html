@@ -656,20 +656,6 @@
 
   <div class="container" id="main-container">
 
-    <!-- ANÚNCIO 1: ADSTERRA BANNER 320x50 (TOPO) -->
-    <div class="ad-slot" id="ad-top">
-      <script>
-        atOptions = {
-          'key' : '9ac5d1bdfbe5efa500026a6eed07b182',
-          'format' : 'iframe',
-          'height' : 50,
-          'width' : 320,
-          'params' : {}
-        };
-      </script>
-      <script data-cfasync="false" src="https://bicea.org/22/9ac5d1bdfbe5efa500026a6eed07b182"></script>
-    </div>
-
     <!-- CARTÃO PERSONALIZADO -->
     <main class="card">
       <div class="card-badge">🎄 Natal 2026 🎄</div>
@@ -703,7 +689,7 @@
       <span class="affiliate-note">No Mercado Livre • Confira o prazo para o seu CEP</span>
     </section>
 
-    <!-- ANÚNCIO 2: ADSTERRA BANNER 300x250 (RODAPÉ) -->
+    <!-- ANÚNCIO ADSTERRA BANNER 300x250 (RODAPÉ) -->
     <div class="ad-slot" id="ad-bottom">
       <script>
         atOptions = {
@@ -783,7 +769,7 @@
       const data = buildPersonalUrl();
       if (!data) return;
 
-      const msg = `🎄 *${data.de}* enviou uma mensagem abençoada de Natal com música para você e sua família! 🙏✨\n\nToque no link abaixo para abrir:\n👉 ${data.url}`;
+      const msg = `🎄 *${data.de}* enviou uma mensagem abençoada de Natal para você e sua família! 🙏✨\n\nToque no link abaixo para abrir:\n👉 ${data.url}`;
       const wppLink = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg);
       window.open(wppLink, '_blank');
     }
@@ -911,7 +897,7 @@
     });
 
     // =========================================================
-    // 4. NEVE SUAVE (ATRAS) + EXPLOSÃO MÁGICA DE ESTRELAS (NA FRENTE)
+    // 4. NEVE SUAVE (ATRÁS) + EXPLOSÃO MÁGICA DE ESTRELAS (NA FRENTE)
     // =========================================================
     const snowCanvas = document.getElementById('snow-canvas');
     const snowCtx = snowCanvas.getContext('2d');
