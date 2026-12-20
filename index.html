@@ -335,11 +335,14 @@
 </head>
 <body>
 
+  <!-- ÁUDIO DO PAPAI NOEL -->
+  <audio id="santa-voice" src="papainoel.mp3" preload="auto" playsinline></audio>
+
   <!-- EFEITOS DE NEVE E BRILHO -->
   <canvas id="effects-canvas"></canvas>
 
-  <!-- BOTÃO DE MÚSICA -->
-  <button id="sound-toggle" onclick="toggleSound()">🔊 Música: ON</button>
+  <!-- BOTÃO DE SOM (MÚSICA + VOZ) -->
+  <button id="sound-toggle" onclick="toggleSound()">🔊 Som: ON</button>
 
   <!-- TELA DE ABERTURA (OBRIGATÓRIA PARA TOCAR SOM NO CELULAR) -->
   <div id="cover-screen">
@@ -484,9 +487,14 @@
     }
 
     // =========================================================
-    // 3. MÚSICA NATALINA INTEGRADA (CAIXINHA DE MÚSICA - ZERO ERRO)
+    // 3. MÚSICA NATALINA + VOZ DO PAPAI NOEL (ABAIXAMENTO SUAVE)
     // =========================================================
+    const santa = document.getElementById('santa-voice');
+    const MUSIC_NORMAL_VOL = 1.0;  // Volume normal após a fala
+    const MUSIC_DUCK_VOL = 0.25;   // Volume de fundo enquanto o Papai Noel fala (0.15 a 0.40)
+
     let audioCtx = null;
+    let musicGain = null;
     let isMuted = false;
     let hasOpened = false;
     let musicTimer = null;
@@ -502,22 +510,49 @@
       [0, 400]
     ];
 
+    function setMusicVolume(targetVol, duration = 0.4) {
+      if (!audioCtx || !musicGain) return;
+      const now = audioCtx.currentTime;
+      musicGain.gain.cancelScheduledValues(now);
+      musicGain.gain.setValueAtTime(musicGain.gain.value, now);
+      musicGain.gain.linearRampToValueAtTime(targetVol, now + duration);
+    }
+
+    function updateMusicLevel(duration = 0.5) {
+      if (!audioCtx || !musicGain) return;
+      if (isMuted) {
+        setMusicVolume(0, 0.15);
+        return;
+      }
+      const santaSpeaking = santa && !santa.paused && !santa.ended;
+      setMusicVolume(santaSpeaking ? MUSIC_DUCK_VOL : MUSIC_NORMAL_VOL, duration);
+    }
+
+    if (santa) {
+      santa.addEventListener('playing', () => updateMusicLevel(0.25));
+      santa.addEventListener('ended', () => updateMusicLevel(0.8));
+      santa.addEventListener('error', () => updateMusicLevel(0.4));
+      santa.addEventListener('pause', () => {
+        if (!document.hidden) updateMusicLevel(0.5);
+      });
+    }
+
     function playBellNote(freq, duration) {
-      if (!audioCtx || isMuted || freq === 0) return;
+      if (!audioCtx || !musicGain || isMuted || freq === 0) return;
 
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const noteGain = audioCtx.createGain();
 
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now);
 
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + (duration / 1000) * 1.4);
+      noteGain.gain.setValueAtTime(0.001, now);
+      noteGain.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, now + (duration / 1000) * 1.4);
 
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      osc.connect(noteGain);
+      noteGain.connect(musicGain);
 
       osc.start(now);
       osc.stop(now + (duration / 1000) * 1.5);
@@ -537,10 +572,12 @@
     function toggleSound() {
       isMuted = !isMuted;
       const btn = document.getElementById('sound-toggle');
-      btn.textContent = isMuted ? '🔇 Música: OFF' : '🔊 Música: ON';
+      btn.textContent = isMuted ? '🔇 Som: OFF' : '🔊 Som: ON';
+      if (santa) santa.muted = isMuted;
       if (!isMuted && audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
+      updateMusicLevel(0.2);
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -548,9 +585,15 @@
       if (document.hidden) {
         audioCtx.suspend();
         if (musicTimer) clearTimeout(musicTimer);
+        if (santa && !santa.paused) santa.pause();
       } else if (!isMuted) {
         audioCtx.resume();
         startMusicLoop();
+        if (santa && santa.paused && !santa.ended && santa.currentTime > 0) {
+          santa.play().then(() => updateMusicLevel(0.25)).catch(() => updateMusicLevel(0.4));
+        } else {
+          updateMusicLevel(0.3);
+        }
       }
     });
 
@@ -637,22 +680,33 @@
     // 5. AÇÃO DO BOTÃO "TOCAR PARA ABRIR"
     // =========================================================
     function openCard() {
+      if (hasOpened) return;
       hasOpened = true;
       document.getElementById('cover-screen').classList.add('hidden');
       document.getElementById('sound-toggle').style.display = 'block';
 
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        musicGain = audioCtx.createGain();
+        musicGain.gain.setValueAtTime(isMuted ? 0 : MUSIC_DUCK_VOL, audioCtx.currentTime);
+        musicGain.connect(audioCtx.destination);
       }
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
+
+      if (santa) {
+        santa.muted = isMuted;
+        santa.play()
+          .then(() => updateMusicLevel(0.25))
+          .catch(() => updateMusicLevel(0.4));
+      } else {
+        updateMusicLevel(0.4);
+      }
+
       startMusicLoop();
       triggerBurst();
     }
   </script>
-
-  <!-- ADSTERRA SOCIAL BAR -->
-  <script data-cfasync="false" src="https://bicea.org/14/6db5e90ca06b71d1146ec2b6ffdbe87c"></script>
 </body>
 </html>
